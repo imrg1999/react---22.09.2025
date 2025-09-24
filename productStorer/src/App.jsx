@@ -1,49 +1,57 @@
-import React, {useState, useEffect} from 'react'
-
+import {useState, useEffect} from 'react';
+import './App.css';
 
 const App = () => {
 
-const [product, setProduct] = useState([]);
-const [loading, setLoading] = useState(true);
+const[product, setProduct] = useState([]);
+const[error, setError] = useState(false);
+const[load, setLoad] = useState(true);
 
 const fetchProducts = async() => {
   try{
-  const res = await fetch ('https://fakestoreapi.com/products');
-  const data = await res.json();
-  setProduct(data);
-  } catch(error) {
-    console.error(error.message);
-    throw new Error("Data could not be fetched")
-  } finally{
-    setLoading(false);
+    const res = await fetch ('https://fakestoreapi.com/products');
+    const data = await res.json();
+    setProduct(data);
+  }catch(error){
+    setError(true);
+    console.log(error.message);
+    ;
+  } finally {
+    setLoad(false);
   }
 }
 
 useEffect(() => {
-fetchProducts();
-},[])
+  fetchProducts();
+},[]);
 
-  return (
-    <>
-    <div>
-      <h1>Welcome to fakeProductStore</h1>
-      { loading? (<p>Loading....</p>)
-      : (product.map((items) => {
-        return(
-        <div key={items.id}>
-          <h4>Category: {items.category}</h4>
-          <h2>Title: {items.title}</h2>
-          <img src={items.image} alt={items.title}/>
-          <p>price: {items.price}</p>
+return(
+  <>
+  <div>
+    <h1>Welcome to Fake Product Store</h1>
+  </div>
+  {load? (<h1>Loading...</h1>) :
+   product.length > 0 ? (
+    <div className="product-grid">{
+      product.map((items)=> {
+      return(
+        <div key={items.id} className="product-card">
+          <h1>Product Name: {items.title}</h1>
+          <h5>Category: {items.category}</h5>
+          <img src={items.image} alt={items.title} width={150} />
+          <h2>Price: ${items.price}</h2>
           <h3>Description: {items.description}</h3>
-          <h5>Ratings: {items.rating.rate} stars
-            from {items.rating.count} reviews
-          </h5>
+          <h4>Ratings: {items.rating.rate} stars out of {items.rating.count} reviews
+          </h4>
         </div>)
-      }))}
+    }
+    
+      )
+    }
     </div>
-    </>
-  )
+  ): error? (<h1>Error fetching data</h1>):
+  (<h1>No data was fetched...</h1>)}
+  </>
+)
 }
-
-export default App
+export default App;
